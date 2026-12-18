@@ -1,7 +1,9 @@
 """Publish verified, immutable snapshots behind one conditional S3 pointer."""
 
+import argparse
 import json
 import os
+import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -9,7 +11,7 @@ from uuid import uuid4
 
 import boto3
 
-from .archive import capture, manifest, registry, verify
+from .archive import atomic_json, capture, manifest, registry, verify
 from .cli import get_client
 from .fred import FredError
 
@@ -60,6 +62,18 @@ def check(root, state):
         raise FredError("Coverage differs from the manifest")
 
 
+def recover(store, run_id, destination):
+    if not re.fullmatch(r"[a-f0-9]{32}", run_id):
+        raise FredError("Expected a 32-character run ID")
+    destination.mkdir(parents=True, exist_ok=False)
+    snapshot = json.loads(store.read(f"metadata/runs/{run_id}.json")[0])
+    if snapshot["run_id"] != run_id:
+        raise FredError("Unexpected recovery manifest")
+    store.restore(snapshot, destination)
+    atomic_json(destination / CURRENT, snapshot)
+    return snapshot
+
+
 def publish(store, root, snapshot, etag):
     for state in snapshot["series"].values():
         if "versions" in state:
@@ -85,10 +99,7 @@ def selected_entries(client, entries, previous, today, full):
         if not old or old["registry"] != entry:
             selected.append(entry)
             continue
-        dates = client.vintage_dates(
-            key, {"realtime_start": start, "realtime_end": today.isoformat()}
-        )
-        if dates:
+        if client.latest_vintage(key) >= start:
             selected.append(entry)
     return selected
 
@@ -128,6 +139,23 @@ def collect(store, client, entries, mode, root, now):
         snapshot["last_full"] = (
             now.date().isoformat() if full else previous["last_full"]
         )
+    for key, state in snapshot["series"].items():
+        old = previous.get("series", {}).get(key)
+        if (
+            old
+            and state["profile"]["last_observation"]
+            < old["profile"]["last_observation"]
+        ):
+            raise FredError(f"{key}: latest observation regressed")
+        age = (
+            now.date()
+            - datetime.fromisoformat(state["profile"]["last_observation"]).date()
+        ).days
+        maximum = {"D": 10, "W": 35, "M": 120, "Q": 240}[
+            state["registry"]["frequency_short"]
+        ]
+        if age > maximum:
+            raise FredError(f"{key}: latest observation is {age} days old")
     snapshot.update(
         run_id=uuid4().hex,
         previous_run=previous.get("run_id"),
@@ -141,13 +169,19 @@ def collect(store, client, entries, mode, root, now):
 
 
 def main():
-    import argparse
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["seed", "daily", "full", "audit"])
+    parser.add_argument("mode", choices=["seed", "daily", "full", "audit", "recover"])
     parser.add_argument("--bucket", required=True)
+    parser.add_argument("--run-id")
+    parser.add_argument("--destination", type=Path)
     args = parser.parse_args()
     store = ArchiveStore(args.bucket, boto3.client("s3", region_name="us-east-2"))
+    if args.mode == "recover":
+        if not args.run_id or not args.destination:
+            parser.error("recover requires --run-id and --destination")
+        recover(store, args.run_id, args.destination)
+        return
     client = get_client() if args.mode in ("daily", "full") else None
     with TemporaryDirectory() as temp:
         root = Path("data") if args.mode == "seed" else Path(temp)

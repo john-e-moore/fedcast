@@ -81,7 +81,7 @@ class Fred:
             raise VintageLimit("FRED vintage date limit exceeded")
         raise FredError(f"FRED {endpoint} failed ({failure})")
 
-    def observations(self, series_id, params, limit=10000):
+    def observations(self, series_id, params, limit=100000):
         offset = 0
         expected_count = None
         while True:

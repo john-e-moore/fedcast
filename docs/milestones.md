@@ -21,11 +21,13 @@ Requires a FRED key for live checks. Start with PAYEMS, UNRATE and CPILFESL befo
 
 Requires milestone 1, an AWS account, a GitHub repository and a FRED Actions secret.
 
-- [ ] Provision private, encrypted, versioned S3 with Terraform. Configure lifecycle rules for superseded objects without expiring referenced history. Scope GitHub OIDC trust to this repository and trusted ref or environment. Grant only required bucket permissions.
-- [ ] Add storage abstraction, validated publication, incremental updates, checkpoints and full reconciliation.
-- [ ] Add manual backfill, scheduled and manual ingestion, post-run validation, failure notifications and workflow concurrency controls. Keep PR tests offline and unprivileged.
-- [ ] Test a missed run, an old observation revision, a partial write and a repeated run. Compare incremental state to a fresh backfill. Verify recovery from a previous manifest.
+- [x] Provision private, encrypted, versioned S3 with Terraform. Configure lifecycle rules for superseded objects without expiring referenced history. Scope GitHub OIDC trust to this repository and trusted ref or environment. Grant only required bucket permissions.
+- [x] Add storage abstraction, validated publication, incremental updates, checkpoints and full reconciliation.
+- [x] Add manual backfill, scheduled and manual ingestion, post-run validation, failure notifications and workflow concurrency controls. Keep PR tests offline and unprivileged.
+- [x] Test a missed run, an old observation revision, a partial write and a repeated run. Compare incremental state to a fresh backfill. Verify recovery from a previous manifest.
 - [ ] Validate Terraform and review its plan. With deployment authorized, upload the archive and verify a manual run and a scheduled run against S3. Document recovery and expected costs.
+
+[Live verification](m2-validation.md)
 
 **Exit** — A failed run preserves the last good dataset. A subsequent run catches up without duplicates. Record run links and validation totals.
 

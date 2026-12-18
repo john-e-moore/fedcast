@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+data/
+*.duckdb
+*.duckdb.wal
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars

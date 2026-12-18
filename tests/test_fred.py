@@ -89,3 +89,15 @@ def test_history_splits_only_vintage_limit(monkeypatch):
     assert left["realtime_start"] == HISTORY["realtime_start"]
     assert right["realtime_end"] == HISTORY["realtime_end"]
     assert left["realtime_end"] == right["realtime_start"]
+
+
+def test_latest_vintage_uses_descending_order_without_empty_range(monkeypatch):
+    client = Fred(KEY)
+
+    def get(endpoint, params):
+        assert endpoint == "series/vintagedates"
+        assert params == {"series_id": "PAYEMS", "sort_order": "desc", "limit": 1}
+        return {"count": 2, "offset": 0, "vintage_dates": ["2024-03-02"]}, b""
+
+    monkeypatch.setattr(client, "get", get)
+    assert client.latest_vintage("PAYEMS") == "2024-03-02"

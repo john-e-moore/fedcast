@@ -2,7 +2,6 @@ name: FRED collection
 on:
   schedule:
     - cron: '17 23 * * *'
-    - cron: '35 23 18 12 *'  # Commissioning run, remove after validation
   workflow_dispatch:
     inputs:
       mode:
@@ -40,7 +39,7 @@ jobs:
           allowed-account-ids: '780047372408'
           role-session-name: fedcast-${{ github.run_id }}
       - name: Collect and publish
-        if: inputs.mode != 'audit' && github.event.schedule != '35 23 18 12 *'
+        if: inputs.mode != 'audit'
         env:
           MODE: ${{ inputs.mode || 'daily' }}
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}

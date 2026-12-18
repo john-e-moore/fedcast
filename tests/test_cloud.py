@@ -91,3 +91,20 @@ def test_missed_revision_partial_retry_and_recovery(tmp_path):
     revised.latest_vintage = lambda *_: "2024-03-02"
     repeat = collect(store, revised, ENTRIES, "daily", tmp_path / "repeat", later)
     assert repeat["series"] == fresh["series"]
+
+
+def test_stale_data_blocks_publication(tmp_path):
+    from fedcast.fred import FredError
+
+    capture(tmp_path, FixtureFred(), [PAYROLLS])
+    s3 = MemoryS3()
+    with pytest.raises(FredError, match="days old"):
+        collect(
+            ArchiveStore("test", s3),
+            None,
+            ENTRIES,
+            "seed",
+            tmp_path,
+            NOW + timedelta(days=150),
+        )
+    assert CURRENT not in s3.objects

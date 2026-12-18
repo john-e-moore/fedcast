@@ -124,6 +124,21 @@ class Fred:
             for page, body in pages:
                 yield params, page, body
 
+    def latest_vintage(self, series_id):
+        # FRED can return HTTP 500 for a range containing no releases.
+        page, _ = self.get(
+            "series/vintagedates",
+            {
+                "series_id": series_id,
+                "limit": 1,
+                "sort_order": "desc",
+            },
+        )
+        check_page(page, None, 0, 1, field="vintage_dates")
+        if not page["vintage_dates"]:
+            raise FredError(f"{series_id}: no vintage history")
+        return page["vintage_dates"][0]
+
     def vintage_dates(self, series_id, params):
         dates = []
         count = None

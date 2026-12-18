@@ -2,7 +2,7 @@
 
 Fedcast will estimate market-implied probabilities for the next FOMC decision from economic data available at the time. The first product is a daily nowcast. Conditional jobs and inflation scenarios follow.
 
-**Status** — Milestone 1 implements the local FRED archive and historical replay.
+**Status** — Fedcast supports local historical replay and [automated S3 collection](docs/collection.md).
 
 ## Start here
 

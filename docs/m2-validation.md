@@ -13,6 +13,10 @@ The first deployment used the personal root profile. Future non-root sessions re
 - The local retry refreshed 11 series and published `e01538c3007a422889854322d8dcd13a` with the same totals. The previous run ID matched the seed and the inclusive checkpoint was December 17. After removing run IDs and ingestion timestamps, every observation and vintage interval in both S3 snapshots matched the full local archive. Both snapshots occupied 11,453,530 bytes across 169 S3 versions at verification time.
 - A [manual GitHub audit](https://github.com/john-e-moore/fedcast/actions/runs/50410974199) assumed FedcastCollector via OIDC and rebuilt the archive from version-pinned S3 reads.
 
+## Pending live collection checks
+
+The manual audit verified GitHub OIDC and S3 reads. GitHub had not dispatched the temporary December 18 23:35 UTC audit by 23:45 UTC. The production schedule runs daily at 23:17 UTC. Verify the repository secret is available, dispatch daily mode and confirm a scheduled daily publication and its post-run audit before closing the milestone.
+
 ## Offline checks
 
 Run `uv run --locked pytest`, `uv run --locked ruff check` and `uv run --locked ruff format --check`. Tests cover an interrupted write, a stale concurrent writer, a delayed revision, repeated collection, freshness rejection, recovery and logical equality to a full rebuild. The runbook documents [manual collection and recovery](collection.md).

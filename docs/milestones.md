@@ -7,11 +7,13 @@ Work in order. Check items only when verified. Record evidence in the milestone 
 
 Requires a FRED key for live checks. Start with PAYEMS, UNRATE and CPILFESL before expanding to the registry.
 
-- [ ] Initialize uv, Python package, CLI, lockfile, pytest, linting and offline CI. Document setup and load the ignored root .env without overriding environment variables.
-- [ ] Implement the series registry, API pagination, throttling, retries, raw capture, normalization and DuckDB replay.
-- [ ] Test multiple pages, missing values, unavailable vintages, open ends, inclusive revision boundaries, partial failures, reruns and secret redaction with synthetic fixtures.
-- [ ] Run the full registry backfill. Report observation and vintage ranges, gaps, row counts, conflicts and unavailable series. Rebuild offline from raw files and compare results.
-- [ ] Replay June 11, 2024 end of day. Compare payrolls, unemployment and core CPI against independent single-date FRED queries and archived releases. Test a known revision on both sides of its boundary. Record any timing limitations.
+- [x] Initialize uv, Python package, CLI, lockfile, pytest, linting and offline CI. Document setup and load the ignored root .env without overriding environment variables.
+- [x] Implement the series registry, API pagination, throttling, retries, raw capture, normalization and DuckDB replay.
+- [x] Test multiple pages, missing values, unavailable vintages, open ends, inclusive revision boundaries, partial failures, reruns and secret redaction with synthetic fixtures.
+- [x] Run the full registry backfill. Report observation and vintage ranges, gaps, row counts, conflicts and unavailable series. Rebuild offline from raw files and compare results.
+- [x] Replay June 11, 2024 end of day. Compare payrolls, unemployment and core CPI against independent single-date FRED queries and archived releases. Test a known revision on both sides of its boundary. Record any timing limitations.
+
+[Validation evidence and coverage](m1-validation.md)
 
 **Exit** — A fresh checkout can reproduce the local archive and replay with documented commands. No duplicate keys, overlapping intervals or unexplained mismatches remain.
 

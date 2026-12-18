@@ -15,7 +15,7 @@ Start under ignored `data/`. Mirror these paths under a private S3 bucket in mil
 | Path | Contents |
 | --- | --- |
 | `raw/{source}/{dataset}/{date}/{run_id}/{page}.json.gz` | Immutable JSON responses, with native formats preserved for documents |
-| `normalized/fred/{series_id}.parquet` | All known versions for one series |
+| `normalized/fred/{run_id}/{series_id}.parquet` | All known versions for one series |
 | `normalized/fedwatch/{year}.parquet` | Meeting distributions by snapshot |
 | `normalized/fomc/meetings.parquet` | Meeting calendar and decisions |
 | `normalized/releases/` | Timed releases, actuals, revisions and pre-release estimates |
@@ -56,6 +56,6 @@ Backfill [FRED observations](https://fred.stlouisfed.org/docs/api/fred/series_ob
 
 For daily updates check [vintage dates](https://fred.stlouisfed.org/docs/api/fred/series_vintagedates.html) since the last successful boundary with overlap. Initially refetch complete history for changed series to capture revisions to old periods and closed intervals. Periodically reconcile against full history. Never advance past missing pages. Bound retries with backoff for transient failures, respect provider limits and redact credentials from requests, exceptions and manifests.
 
-Record source, sanitized parameters, code revision, timestamps, counts, checksums, coverage, validation results and input versions. Serialize writers. Validate staged outputs before publishing a manifest and advancing checkpoints. Readers use the last successful manifest and pinned object versions. Replaying the same input must yield identical logical rows.
+Record source, sanitized parameters, timestamps, counts, checksums, coverage and input versions in the local run manifest. Record the code revision in validation evidence and attach it to each run when deploying scheduled collection. Serialize writers. Validate staged outputs before publishing a manifest and advancing checkpoints. Readers use the last successful manifest and pinned object versions. Replaying the same input must yield identical logical rows.
 
 Schedule daily collection at 23:17 UTC with manual catch-up. Verify source availability separately from job success. Retry missing expected snapshots and distinguish holidays from outages. Keep provider data private and review retention, commercial use and redistribution terms before publication.

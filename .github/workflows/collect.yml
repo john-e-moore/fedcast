@@ -2,8 +2,7 @@ name: FRED collection
 on:
   schedule:
     - cron: '17 23 * * *'
-    - cron: '54 23 * * *'  # Temporary live validation slot
-    - cron: '8,23,38,53 0 * * *'  # Retry slots for delayed scheduling
+    - cron: '*/5 * * * *'  # Temporary until the first scheduled publication
   workflow_dispatch:
     inputs:
       mode:

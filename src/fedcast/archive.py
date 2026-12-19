@@ -15,6 +15,7 @@ import yaml
 
 from .fred import HISTORY, FredError, check_page
 
+MAX_AGE = {"D": 10, "W": 35, "M": 120, "Q": 240}
 SCHEMA = {
     "series_id": pl.String,
     "observation_date": pl.Date,
@@ -72,18 +73,34 @@ def capture(root, client, entries):
         run_id = uuid4().hex
         started = datetime.now(timezone.utc)
         published = manifest(root)
-        for entry in entries:
-            series_id = entry["id"]
-            raw = root / "raw/fred" / series_id / started.date().isoformat() / run_id
-            raw.mkdir(parents=True)
-            published["series"][series_id] = capture_series(
-                root, raw, client, entry, started, run_id
-            )
-        published["run_id"] = run_id
-        published["started_at"] = started.isoformat()
-        published["finished_at"] = datetime.now(timezone.utc).isoformat()
-        atomic_json(root / "metadata/runs" / f"{run_id}.json", published)
-        atomic_json(root / "metadata/current.json", published)
+        try:
+            for entry in entries:
+                series_id = entry["id"]
+                raw = (
+                    root / "raw/fred" / series_id / started.date().isoformat() / run_id
+                )
+                raw.mkdir(parents=True)
+                published["series"][series_id] = capture_series(
+                    root, raw, client, entry, started, run_id
+                )
+            published["run_id"] = run_id
+            published["started_at"] = started.isoformat()
+            published["finished_at"] = datetime.now(timezone.utc).isoformat()
+            atomic_json(root / "metadata/runs" / f"{run_id}.json", published)
+            atomic_json(root / "metadata/current.json", published)
+        except Exception:
+            # Record only safe identifiers. Provider exceptions can include credentials.
+            try:
+                atomic_json(
+                    root / "metadata/failures" / f"{run_id}.json",
+                    {
+                        "run_id": run_id,
+                        "failed_at": datetime.now(timezone.utc).isoformat(),
+                    },
+                )
+            except OSError:
+                pass  # Preserve the original error if storage itself failed.
+            raise
     return published
 
 
@@ -273,10 +290,14 @@ def verify(root, state):
 
 
 def replay(root, state, as_of):
+    return [(day, value) for day, value, _ in replay_versions(root, state, as_of)]
+
+
+def replay_versions(root, state, as_of):
     with duckdb.connect() as db:
         return db.execute(
             """
-            SELECT observation_date, value
+            SELECT observation_date, value, realtime_start
             FROM read_parquet(?)
             WHERE realtime_start <= ? AND realtime_end >= ?
               AND observation_date <= ?

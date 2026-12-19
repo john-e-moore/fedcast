@@ -11,7 +11,7 @@ from uuid import uuid4
 
 import boto3
 
-from .archive import atomic_json, capture, manifest, registry, verify
+from .archive import MAX_AGE, atomic_json, capture, manifest, registry, verify
 from .cli import get_client
 from .fred import FredError
 
@@ -151,9 +151,7 @@ def collect(store, client, entries, mode, root, now):
             now.date()
             - datetime.fromisoformat(state["profile"]["last_observation"]).date()
         ).days
-        maximum = {"D": 10, "W": 35, "M": 120, "Q": 240}[
-            state["registry"]["frequency_short"]
-        ]
+        maximum = MAX_AGE[state["registry"]["frequency_short"]]
         if age > maximum:
             raise FredError(f"{key}: latest observation is {age} days old")
     snapshot.update(

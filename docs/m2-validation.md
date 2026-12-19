@@ -13,9 +13,15 @@ The first deployment used the personal root profile. Future non-root sessions re
 - The local retry refreshed 11 series and published `e01538c3007a422889854322d8dcd13a` with the same totals. The previous run ID matched the seed and the inclusive checkpoint was December 17. After removing run IDs and ingestion timestamps, every observation and vintage interval in both S3 snapshots matched the full local archive. Both snapshots occupied 11,453,530 bytes across 169 S3 versions at verification time.
 - A [manual GitHub audit](https://github.com/john-e-moore/fedcast/actions/runs/50410974199) assumed FedcastCollector via OIDC and rebuilt the archive from version-pinned S3 reads.
 
-## Pending live collection checks
+## GitHub ingestion verification
 
-The manual audit verified GitHub OIDC and S3 reads. GitHub had not dispatched the temporary December 18 23:35 UTC audit by 23:45 UTC. The production schedule runs daily at 23:17 UTC. Verify the repository secret is available, dispatch daily mode and confirm a scheduled daily publication and its post-run audit before closing the milestone.
+| Trigger | Created at (UTC) | Refreshed series | S3 run ID | GitHub run |
+| --- | --- | ---: | --- | --- |
+| Manual | December 18, 23:46:50 | 11 | `7aa0448016f143fcbe296bab4375dc78` | [50412972625](https://github.com/john-e-moore/fedcast/actions/runs/50412972625) |
+| Scheduled | December 19, 06:45:57 | 11 | `f8cb14b9109d4bc3a9949a158d6516ec` | [50456105959](https://github.com/john-e-moore/fedcast/actions/runs/50456105959) |
+| Scheduled | December 19, 12:49:56 | 7 | `e214a1eecb00407ea72b9a9bf4492c95` | [50489436501](https://github.com/john-e-moore/fedcast/actions/runs/50489436501) |
+
+All three runs published a snapshot with 29 series and 729,985 observation versions and passed the post-publication rebuild from pinned S3 versions. GitHub recorded both automatic runs as `schedule` events. The temporary five-minute schedule produced only two observed runs over several hours. GitHub does not report a reason for the gaps in this repository. The workflow is configured for the single daily 23:17 UTC trigger after validation.
 
 ## Offline checks
 

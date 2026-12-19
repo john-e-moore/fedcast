@@ -35,13 +35,15 @@ Requires milestone 1, an AWS account, a GitHub repository and a FRED Actions sec
 
 Requires milestone 2. Time-box the first version to a few focused days using the existing archive. No CME access or new infrastructure is needed.
 
-- [ ] Document local startup. Build read-only Streamlit and Plotly views on shared replay logic. Test offline with synthetic data.
-- [ ] Compare indicators with rate overlays, units, transformations, normalization and source details.
-- [ ] Select a date and compare first prints, then-known values and latest revisions. Label unverified first prints and unavailable history.
-- [ ] Show publication status, last good manifest, failures, freshness, gaps and vintage coverage. Test a failed update with a readable prior publication.
-- [ ] Compare the UI with CLI replay for the [milestone 1 checks](m1-validation.md), including June 6–7 payroll revisions and the June 11–12, 2024 core CPI boundary.
+- [x] Document local startup. Build read-only Streamlit and Plotly views on shared replay logic. Test offline with synthetic data.
+- [x] Compare indicators with rate overlays, units, transformations, normalization and source details.
+- [x] Select a date and compare first prints, then-known values and latest revisions. Label unverified first prints and unavailable history.
+- [x] Show publication status, last good manifest, failures, freshness, gaps and vintage coverage. Test a failed update with a readable prior publication.
+- [x] Compare the UI with CLI replay for the [milestone 1 checks](m1-validation.md), including June 6–7 payroll revisions and the June 11–12, 2024 core CPI boundary.
 
 **Exit** — Reconstruct June 11, advance one day, identify what changed and trace the values to the pinned archive. Future revisions cannot affect the earlier view.
+
+[Local explorer verification](m2-5-validation.md)
 
 ## 3A. FOMC history and decision explorer
 

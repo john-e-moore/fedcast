@@ -2,7 +2,21 @@
 
 Fedcast will estimate market-implied probabilities for the next FOMC decision from economic data available at the time. The first product is a daily nowcast. Conditional jobs and inflation scenarios follow.
 
-**Status** — Fedcast supports local historical replay and [automated S3 collection](docs/collection.md).
+**Status** — Fedcast supports a [private explorer](#private-explorer), local historical replay and [automated S3 collection](docs/collection.md).
+
+## Private explorer
+
+With an existing local archive, run this from the repository root. For a new archive, follow [Start here](#start-here) first.
+
+```bash
+uv run --locked streamlit run src/fedcast/explorer.py --server.address 127.0.0.1 --server.headless true --browser.gatherUsageStats false
+```
+
+Open [the local app](http://127.0.0.1:8501) and stop it with Ctrl+C. The app verifies selected series against raw files on first use. Each session reads one local manifest until you select **Reload publication**. To use a [recovered archive](docs/collection.md), set `FEDCAST_DATA_DIR` to its directory before launch. The app never runs ingestion or syncs S3.
+
+Choose up to four indicators. Set **As of** to June 11, 2024 with an earlier start date, then press **Next** to see May core CPI arrive. Use **Change** for differences from the preceding calendar period and **Growth** for relative changes. The optional DFF overlay stays in percent. Expand a table to trace observations to their vintage and series run.
+
+**Revisions** includes hindsight. Earliest available values may already include revisions. **Data health** describes the whole local publication, independent of the historical cutoff. Local capture failures leave a best-effort timestamp and run ID under `metadata/failures/`. Older failures, interrupted processes and remote jobs may be absent. See [verification and limitations](docs/m2-5-validation.md).
 
 ## Start here
 

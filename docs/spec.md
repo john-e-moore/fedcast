@@ -1,10 +1,40 @@
 # Fedcast technical specification
 
-## Forecast contract
+## Research objective
+
+Fedcast helps researchers reconstruct what was known before an FOMC decision, compare market expectations with policy outcomes and investigate how the relevance of economic indicators changes over time. Start with a private research application. The [delivery checklist](milestones.md) defines when each capability becomes available.
+
+Keep three kinds of evidence distinct in every view and report. Fed statements and minutes document the Committee’s stated reasoning. Futures prices imply market expectations. Model explanations describe relationships learned from data. A predictive association alone cannot establish why the Committee acted or identify the causal effect of a release.
+
+## Forecast and research contracts
 
 For each US trading day, estimate the distribution of target ranges at the next scheduled FOMC decision. Publish cut, hold and hike probabilities by comparing each range midpoint with the current midpoint. Keep the full distribution for later analysis. Flag changes in range width or policy regime for review.
 
-Model A learns end-of-day FedWatch probabilities from macroeconomic and policy information. Keep futures, FedWatch, market proxies and their derivatives out of the initial feature set. Evaluate actual decisions separately. Model B will estimate changes in that distribution under hypothetical releases. Defer the year-ahead path, live serving and intraday execution.
+| Model | Question | Target and unit of analysis |
+| --- | --- | --- |
+| A · Market expectations | How closely can macro and policy data reproduce market pricing? | Next-meeting FedWatch distribution at each trading day's verified cutoff |
+| C · Policy decisions | Which conditions were associated with actual Fed actions, and how stable were those relationships? | Observed cut, hold or hike, once per eligible scheduled meeting |
+| B · Release scenarios | How might expectations move following a release surprise? | Change in the same meeting's distribution across a defined intraday event window |
+
+Build A first, then C, then B. Keep futures, FedWatch, market proxies and their derivatives out of A's initial features. Score A against actual decisions separately from its fit to market prices. For C, start with a simple regularized or ordered model using pre-decision macro and policy data. Compare with a simple policy rule or historical benchmark. Report emergency actions separately. For B, distinguish the first print relative to pre-release consensus from revisions to previous periods. Flag overlapping news and state the assumptions behind hypothetical inputs.
+
+## Private research application
+
+Start with a small local Streamlit application using Plotly and the existing DuckDB and Parquet data. Read pinned, validated inputs without triggering ingestion. Share replay, feature and evaluation logic with the CLI. Keep calculations out of UI callbacks where they would duplicate research logic.
+
+- **Economic indicators** — Compare series, normalize to a selected base period and switch between levels, changes and growth rates where meaningful. Label units, frequency, transformations, seasonal adjustment and coverage. Overlay policy rates and, once available, meeting decisions.
+- **Historical replay and revisions** — Select a cutoff, step through releases and compare the first reported, then-known and latest values. Label an earliest available vintage when the first print is unverified. Keep later evidence visibly separate from the historical view.
+- **Data health** — Show the last successful publication, run failures, stale or missing observations, known release delays, quality warnings and vintage coverage. Expose the source and input version behind each observation.
+- **Meetings and markets** — Connect each decision to the pre-meeting economy, policy history, changes in statement language, minutes and projections. Plot market expectations for a fixed meeting over time. Mark releases, missing snapshots and meeting transitions.
+- **Features and models** — Trace a feature back to its transformation, source vintages and age. Select a historical forecast to compare it with market pricing, inspect its explanation and investigate errors against pricing and realized decisions separately.
+
+## Explanation and reporting
+
+For each historical prediction used in evaluation, retain the model version, training window, input snapshot, meeting, cutoff and horizon. Show how contributions from inflation, labor, activity, survey expectations, policy and timing move a documented reference prediction to the displayed probability. Account explicitly for any probability projection or normalization. Distinguish changes in inputs from changes in fitted parameters when comparing forecasts.
+
+Compare standardized coefficients where applicable, local contributions, sensitivity to plausible input changes and the effect of removing feature groups and refitting on identical chronological folds. Show how estimates vary across time windows and policy regimes. Report uncertainty, correlated inputs, sample sizes in distinct meetings and periods with too little evidence for a comparison.
+
+Build a private meeting report progressively. Show what was known, what markets priced, what the model estimated and why, what the Fed decided and communicated, and where the estimates fell short. Separate pre-decision evidence from subsequent releases and commentary. Link to original sources and a versioned model card covering target, inputs, training, benchmarks, performance, limitations and intended use. Restrict external reports to content cleared for the audience.
 
 ## Architecture
 
@@ -57,5 +87,7 @@ Backfill [FRED observations](https://fred.stlouisfed.org/docs/api/fred/series_ob
 For daily updates check [vintage dates](https://fred.stlouisfed.org/docs/api/fred/series_vintagedates.html) since the last successful boundary with overlap. Initially refetch complete history for changed series to capture revisions to old periods and closed intervals. Periodically reconcile against full history. Never advance past missing pages. Bound retries with backoff for transient failures, respect provider limits and redact credentials from requests, exceptions and manifests.
 
 Record source, sanitized parameters, timestamps, counts, checksums, coverage and input versions in the local run manifest. Record the code revision in validation evidence and attach it to each run when deploying scheduled collection. Serialize writers. Validate staged outputs before publishing a manifest and advancing checkpoints. Readers use the last successful manifest and pinned object versions. Replaying the same input must yield identical logical rows.
+
+Defer hosted dashboards, authentication, live serving, automated client distribution, live release execution and the year-ahead path until justified.
 
 Schedule daily collection at 23:17 UTC with manual catch-up. Verify source availability separately from job success. Retry missing expected snapshots and distinguish holidays from outages. Keep provider data private and review retention, commercial use and redistribution terms before publication.

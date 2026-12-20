@@ -10,6 +10,7 @@ import streamlit as st
 
 from fedcast.archive import replay_versions
 from fedcast.fomc import ET, load, schedule_at, visible
+from fedcast.labels import series_label
 
 PATH = (
     Path(os.environ.get("FEDCAST_FOMC_DIR", "data"))
@@ -86,7 +87,7 @@ def economy(root, states, day, checked):
             period, value, vintage = rows[-1]
             values.append(
                 {
-                    "Series": key,
+                    "Series": series_label(state),
                     "Period": period,
                     "Value": value,
                     "Units": state["registry"]["units"],
@@ -94,7 +95,16 @@ def economy(root, states, day, checked):
                 }
             )
     if values:
-        st.dataframe(values, hide_index=True)
+        st.dataframe(
+            values,
+            hide_index=True,
+            column_config={
+                "Series": st.column_config.TextColumn(width=350, pinned=True)
+            },
+        )
+        st.caption(
+            "Core indexes exclude food and energy. The consumer spending price index measures personal consumption expenditures (PCE)."
+        )
     else:
         st.info("No covered vintages at this cutoff.")
 

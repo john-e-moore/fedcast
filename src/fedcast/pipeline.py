@@ -6,6 +6,7 @@ from html import escape
 import streamlit as st
 
 from fedcast.archive import manifest
+from fedcast.labels import series_label
 from fedcast.monitor import (
     CACHE,
     activate,
@@ -159,17 +160,24 @@ def series_grid(history, item, active):
     st.caption(
         f"{sum(r['Fetch'] == 'Fetched' for r in rows)} fetched of {len(rows)} series · Select an indicator below to inspect values."
     )
-    st.dataframe(rows, hide_index=True, height=285)
+    codes = [r["Series"] for r in rows]
+    labels = {code: series_label(item["series"][code]) for code in codes}
+    for row in rows:
+        row["Series"] = labels[row["Series"]]
+    st.dataframe(
+        rows,
+        hide_index=True,
+        height=285,
+        column_config={"Series": st.column_config.TextColumn(width=350, pinned=True)},
+    )
     series = st.selectbox(
-        "Inspect series", [r["Series"] for r in rows], key=f"series_{key}"
+        "Inspect series", codes, format_func=labels.get, key=f"series_{key}"
     )
     if diffs.get(series):
         st.dataframe(diffs[series], hide_index=True)
     if key == active:
         for column, view in zip(st.columns(2), ["Indicators", "Revisions"]):
-            column.button(
-                f"Open {series} in {view}", on_click=open_series, args=(view, series)
-            )
+            column.button(f"Open in {view}", on_click=open_series, args=(view, series))
 
 
 def runs_view(runs, history, active):
@@ -218,7 +226,7 @@ def runs_view(runs, history, active):
             grid(
                 [p["checked_at"][5:16].replace("T", " ") for p in recent],
                 {
-                    key: [
+                    series_label(recent[-1]["series"][key]): [
                         "—"
                         if key not in p["series"]
                         else "Reused"

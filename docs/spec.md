@@ -28,6 +28,20 @@ Start with a small local Streamlit application using Plotly and the existing Duc
 - **Meetings and markets** — Connect each decision to the pre-meeting economy, policy history, changes in statement language, minutes and projections. Plot market expectations for a fixed meeting over time. Mark releases, missing snapshots and meeting transitions.
 - **Features and models** — Trace a feature back to its transformation, source vintages and age. Select a historical forecast to compare it with market pricing, inspect its explanation and investigate errors against pricing and realized decisions separately.
 
+## Pipeline monitoring
+
+Milestone 2.6 keeps Streamlit on the researcher's machine. GitHub Actions continues to schedule and execute collection. The explorer reads workflow history and S3 publications. Keep scheduling, retries, writes and infrastructure administration outside the UI.
+
+**Overview.** In connected mode, lead with the latest attempt, last confirmed publication, last successful audit and active research snapshot. Show timestamps with time zones and the age of each source check. A failed audit after publication must remain visible even if the pointer advanced. Distinguish an overdue schedule from unavailable workflow history. Keep offline Indicators, Revisions and Data health accessible without credentials.
+
+**Run history.** Start with the last 14 days, newest on the right. Show scheduled and manual attempts separately, with filters for date, mode and status. Give each stage a text or symbol in addition to color. Use actual workflow step boundaries. Show combined collection and publication as one step where finer timing is unavailable. Selecting an attempt reveals its trigger, duration, code revision, failure location, audit result and link to GitHub. Keep selection and date context when navigating back.
+
+**Evidence.** GitHub Actions supplies attempts and step outcomes. S3 supplies published data. Follow the current pointer and its previous-run chain. An uploaded run manifest alone does not prove publication. Record workflow run ID and attempt number in future publications, separate from archive and per-series run IDs. Leave unmatched history explicit. Never infer a match from time alone. Treat an audit-only run as a check of an existing publication.
+
+**Series history.** Compare adjacent publications. Use per-series references to distinguish a refetch from a carried-forward file. Compare actual observations to distinguish new periods, revisions, removals and unchanged refetches. Show “comparison pending” when only metadata is available. Keep capture time, latest observation period, vintage date and publication time separate. Show before/after values and link to the selected series in the pinned research views. Preserve these identifiers for future forecast explanations.
+
+**Access and recovery.** Use short-lived AWS credentials with read access limited to required archive objects and versions, plus read-only GitHub Actions access. Keep credentials server-side and out of logs. Refresh metadata independently from data downloads. Reuse unchanged versions in an ignored local cache, validate staged inputs against raw evidence and switch atomically. Keep the previous verified snapshot on failure. Label cached data and unknown audit status explicitly. Document setup, cache recovery, request and transfer costs, and any separately authorized permission changes.
+
 ## Explanation and reporting
 
 For each historical prediction used in evaluation, retain the model version, training window, input snapshot, meeting, cutoff and horizon. Show how contributions from inflation, labor, activity, survey expectations, policy and timing move a documented reference prediction to the displayed probability. Account explicitly for any probability projection or normalization. Distinguish changes in inputs from changes in fitted parameters when comparing forecasts.

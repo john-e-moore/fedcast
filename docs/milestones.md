@@ -64,11 +64,13 @@ Requires 2.5. Keep the app local. Use the existing collector and GitHub Actions 
 
 Planned after 2.6. Meeting collection itself can proceed independently of AWS monitoring and CME access.
 
-- [ ] Build [FOMC history](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm) from 1990 where available, including emergency actions, announcements, effective dates, statements, minutes and projection release dates.
-- [ ] Preserve original documents and schedule changes. Add meeting selection, decision overlays, a previous-statement comparison and source links. Start the private meeting report with separate pre-decision and retrospective views.
-- [ ] Test rescheduling, surprise actions, unknown release times and delayed minutes. Check representative meetings against official records and report gaps.
+- [x] Build [FOMC history](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm) from 1990 where available, including emergency actions, announcements, effective dates, statements, minutes and projection release dates.
+- [x] Preserve original documents and schedule changes. Add meeting selection, decision overlays, a previous-statement comparison and source links. Start the private meeting report with separate pre-decision and retrospective views.
+- [x] Test rescheduling, surprise actions, unknown release times and delayed minutes. Check representative meetings against official records and report gaps.
 
 **Exit** — Reconstruct a scheduled decision and an emergency action. Verify that later documents and surprise dates stay out of earlier information sets.
+
+[Meeting archive verification and gaps](meetings.md)
 
 ## 3B. Market targets and expectations explorer
 

@@ -20,6 +20,12 @@ Choose up to four indicators. Set **As of** to June 11, 2024 with an earlier sta
 
 **Revisions** includes hindsight. Earliest available values may already include revisions. **Data health** describes the whole local publication, independent of the historical cutoff. Local capture failures leave a best-effort timestamp and run ID under `metadata/failures/`. Older failures, interrupted processes and remote jobs may be absent. See [verification and limitations](docs/m2-5-validation.md).
 
+## FOMC meetings
+
+From the repository root, run `uv run --locked python -m fedcast.fomc` to collect Board calendars, policy documents and target history. The command prints a capture ID for recovery and offline replay. Allow several minutes for the initial download. The app reads these local files with either macro data source.
+
+In **Meetings**, use **As known then** to explore a historical cutoff or **Retrospective** to compare an announcement with the prior policy statement. In **Indicators**, enable **Mark announced FOMC decisions**. See [meeting sources, recovery and verification](docs/meetings.md).
+
 ## Start here
 
 1. Get a [FRED API key](https://fred.stlouisfed.org/docs/api/api_key.html). The same key covers ALFRED vintages.

@@ -11,6 +11,8 @@ from polars.exceptions import PolarsError
 
 from fedcast.archive import manifest, verify
 from fedcast.fred import FredError
+from fedcast.meetings import overlay as decision_overlay
+from fedcast.meetings import report
 from fedcast.monitor import CACHE, cached, read
 from fedcast.pipeline import STYLE, dashboard
 from fedcast.research import failures, health, revisions, series_view
@@ -161,6 +163,7 @@ def charts(states, keys, start, cutoff):
     fig.update_layout(
         height=300 * len(keys) + 90, margin=dict(t=45, b=20), showlegend=False
     )
+    decision_overlay(fig, start, cutoff)
     st.plotly_chart(fig)
     if overlay:
         details.setdefault("DFF", rate)
@@ -219,7 +222,7 @@ def main():
             st.session_state[name] = st.session_state[name]
     view = st.sidebar.radio(
         "Workspace",
-        ["Indicators", "Revisions", "Data health", "Overview", "Pipelines"],
+        ["Indicators", "Revisions", "Data health", "Overview", "Pipelines", "Meetings"],
         key="view",
     )
     if states:
@@ -244,6 +247,9 @@ def main():
     last = date.fromisoformat(
         (snapshot.get("checkpoint") or snapshot["finished_at"])[:10]
     )
+    if view == "Meetings":
+        report(ROOT, states, last, checked)
+        return
     first = date(1990, 1, 1)
     if "cutoff" not in st.session_state or st.session_state.cutoff > last:
         st.session_state.cutoff = last

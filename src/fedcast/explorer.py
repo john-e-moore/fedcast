@@ -11,6 +11,7 @@ from polars.exceptions import PolarsError
 
 from fedcast.archive import manifest, verify
 from fedcast.fred import FredError
+from fedcast.labels import series_label
 from fedcast.meetings import overlay as decision_overlay
 from fedcast.meetings import report
 from fedcast.monitor import CACHE, cached, read
@@ -61,16 +62,22 @@ def status(snapshot):
             "No recorded local failures. Cloud jobs and older unlogged attempts are unknown."
         )
     rows = health(ROOT, snapshot, datetime.now(timezone.utc).date())
-    st.dataframe(rows, hide_index=True)
+    for row in rows:
+        row["Series"] = series_label(snapshot["series"][row["Series"]])
+    st.dataframe(
+        rows,
+        hide_index=True,
+        column_config={"Series": st.column_config.TextColumn(width=350, pinned=True)},
+    )
     st.caption(
         "Age uses the latest observation period. Stale after 10 daily, 35 weekly, 120 monthly or 240 quarterly days. Gaps and nulls cover the whole archive. Release schedules are unavailable."
     )
 
 
-def source(key, state):
+def source(state):
     entry = state["registry"]
     st.caption(
-        f"FRED / ALFRED · {key} · {entry['name']} · {entry['units']} · {entry['frequency_short']} · {entry['seasonal_adjustment_short']} · Series run {state['run_id']}"
+        f"FRED / ALFRED · {series_label(state)} · {entry['units']} · {entry['frequency_short']} · {entry['seasonal_adjustment_short']} · Series run {state['run_id']}"
     )
 
 
@@ -103,7 +110,7 @@ def charts(states, keys, start, cutoff):
         cols=1,
         shared_xaxes=True,
         specs=[[{"secondary_y": True}] for _ in keys],
-        subplot_titles=[states[k]["registry"]["name"] for k in keys],
+        subplot_titles=[series_label(states[k]) for k in keys],
     )
     details = {}
     cards = st.columns(len(keys))
@@ -114,7 +121,9 @@ def charts(states, keys, start, cutoff):
         rows = series_view(ROOT, state, cutoff, start, mode)
         details[key] = rows
         if not any(r["Chart"] is not None for r in rows):
-            st.warning(f"{key} · No usable values for this measure and date range.")
+            st.warning(
+                f"{series_label(state)} · No usable values for this measure and date range."
+            )
         unit = {
             "Growth (%)": "%",
             "Index (100)": "Index",
@@ -127,7 +136,8 @@ def charts(states, keys, start, cutoff):
             number = last["Chart"]
             card = cards[i - 1]
             card.metric(
-                key, "—" if number is None else f"{number:,.3f}".rstrip("0").rstrip(".")
+                series_label(state),
+                "—" if number is None else f"{number:,.3f}".rstrip("0").rstrip("."),
             )
             card.caption(f"{unit} · {last['Period']} · Vintage {last['Vintage']}")
         fig.add_trace(
@@ -135,7 +145,7 @@ def charts(states, keys, start, cutoff):
                 x=[r["Period"] for r in rows],
                 y=[r["Chart"] for r in rows],
                 customdata=[str(r["Vintage"]) for r in rows],
-                name=key,
+                name=series_label(state),
                 mode="lines+markers",
                 marker_size=4,
                 line_color=COLORS[i - 1],
@@ -150,7 +160,7 @@ def charts(states, keys, start, cutoff):
                 go.Scatter(
                     x=[r["Period"] for r in rate],
                     y=[r["Value"] for r in rate],
-                    name="DFF (%)",
+                    name=series_label(states["DFF"]),
                     mode="lines",
                     line=dict(color="#C78326", dash="dot"),
                     showlegend=False,
@@ -168,8 +178,8 @@ def charts(states, keys, start, cutoff):
     if overlay:
         details.setdefault("DFF", rate)
     for key, rows in details.items():
-        source(key, states[key])
-        with st.expander(f"{key} · observations and vintages"):
+        source(states[key])
+        with st.expander(f"{series_label(states[key])} · observations and vintages"):
             st.dataframe(rows[::-1], hide_index=True)
 
 
@@ -273,7 +283,7 @@ def main():
     if start > cutoff:
         st.warning("Choose a start date on or before the cutoff.")
         return
-    labels = {k: f"{k} · {v['registry']['name']}" for k, v in states.items()}
+    labels = {k: series_label(v) for k, v in states.items()}
     if view == "Indicators":
         defaults = [k for k in ("PAYEMS", "UNRATE", "CPILFESL") if k in states]
         if (
@@ -302,7 +312,7 @@ def main():
         state = states[key]
         checked(state)
         st.title("Revision history")
-        source(key, state)
+        source(state)
         st.info(
             f"Then uses {cutoff}. Earliest and latest use the entire pinned archive and may include later evidence. Earliest numeric vintages are unverified first prints. Blank values are unavailable."
         )

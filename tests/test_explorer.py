@@ -71,12 +71,15 @@ def test_read_only_session_after_failure(tmp_path, monkeypatch):
     app.date_input[0].set_value(FEB).run()
     assert not app.exception and not app.error
     assert app.dataframe[0].value.Value.tolist() == [100]
+    assert app.metric[0].label == "Nonfarm payrolls (PAYEMS)"
+    assert app.multiselect[0].value == ["PAYEMS"]
     capture(tmp_path, FixtureFred(), [PAYROLLS])
     next(b for b in app.button if b.label == "Next").click().run()
     assert app.date_input[0].value == MAR
     assert app.dataframe[0].value.Value.iloc[-1] == 102
     app.sidebar.radio[0].set_value("Data health").run()
     assert app.code[0].value == snapshot["run_id"]
+    assert app.dataframe[0].value.Series.tolist() == ["Nonfarm payrolls (PAYEMS)"]
     assert failures(tmp_path)[0]["run_id"] in app.warning[0].value
     app.button[0].click().run()
     assert app.code[0].value != snapshot["run_id"]

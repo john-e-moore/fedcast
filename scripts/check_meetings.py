@@ -43,6 +43,9 @@ app.sidebar.radio[0].set_value("Meetings").run()
 for day, expected in [("2024-06-11", "2024-06-12"), ("2020-03-14", "2020-03-18")]:
     app.date_input[0].set_value(date.fromisoformat(day)).run()
     assert expected in app.subheader[0].value
+    labels = app.dataframe[0].value.Series.tolist()
+    assert "Core consumer price index (CPILFESL)" in labels
+    assert "Core consumer spending price index (PCEPILFE)" in labels
     assert all(str(d) <= day for d in app.dataframe[-1].value.Released)
 app.radio[0].set_value("Retrospective").run()
 for year, day, result in [(2024, "2024-06-12", "Hold"), (2020, "2020-03-15", "Cut")]:

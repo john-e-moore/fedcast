@@ -12,7 +12,9 @@ With an existing local archive, run this from the repository root. For a new arc
 uv run --locked streamlit run src/fedcast/explorer.py --server.address 127.0.0.1 --server.headless true --browser.gatherUsageStats false
 ```
 
-Open [the local app](http://127.0.0.1:8501) and stop it with Ctrl+C. The app verifies selected series against raw files on first use. Each session reads one local manifest until you select **Reload publication**. To use a [recovered archive](docs/collection.md), set `FEDCAST_DATA_DIR` to its directory before launch. The app never runs ingestion or syncs S3.
+Open [the local app](http://127.0.0.1:8501) and stop it with Ctrl+C. The app verifies selected series against raw files on first use. Each session reads one local manifest until you select **Reload publication**. To use a [recovered archive](docs/collection.md), set `FEDCAST_DATA_DIR` to its directory before launch. The app never runs ingestion. [Pipeline monitoring](docs/monitoring.md) adds optional read-only S3 and GitHub connections.
+
+Open **Overview** and select **Refresh S3 history**, then **Refresh GitHub runs**. Verify a publication to use its data or select **S3 cache** to reopen the last verified snapshot offline. In **Pipelines**, select a run and expand **Series across publications** to compare refresh activity. See [setup, permissions and recovery](docs/monitoring.md).
 
 Choose up to four indicators. Set **As of** to June 11, 2024 with an earlier start date, then press **Next** to see May core CPI arrive. Use **Change** for differences from the preceding calendar period and **Growth** for relative changes. The optional DFF overlay stays in percent. Expand a table to trace observations to their vintage and series run.
 

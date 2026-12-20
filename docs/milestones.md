@@ -49,14 +49,16 @@ Requires milestone 2. Time-box the first version to a few focused days using the
 
 Requires 2.5. Keep the app local. Use the existing collector and GitHub Actions schedule. No CME access is needed. See the [monitoring design](spec.md#pipeline-monitoring).
 
-- [ ] Add a read-only S3 source alongside local mode. Display the active manifest, checkpoint and last sync. Verify pinned versions before switching research views. Keep the last verified copy usable offline.
-- [ ] Show recent GitHub Actions attempts, including retries, cancellations, audit-only runs and failures before publication. Connect attempts to confirmed S3 publications with explicit identifiers. Label missing evidence.
-- [ ] Build an Airflow-style grid with time across columns and workflow stages down rows. Select a run to inspect timing, audit results, source links and a second grid of series refreshes. Flag a missing scheduled run after a documented grace period.
-- [ ] Show which series were fetched, carried forward, revised or extended and when. Link each series to Indicators and Revisions for that publication. Keep pipeline status distinct from observation age and vintage gaps.
-- [ ] Polish navigation, typography, spacing, chart labels and status indicators across the explorer. Check browser layouts at laptop and wide desktop sizes, keyboard navigation and status labels without color.
-- [ ] Test synthetic histories offline, including a partial download, denied access, unchanged refetch, revision of an old period, failed audit after publication and a missing schedule. With authorized read access, reconcile a scheduled run and a manual run against Actions and S3, then compare a cached replay with the CLI. Record any unverified live cases.
+- [x] Add a read-only S3 source alongside local mode. Display the active manifest, checkpoint and last sync. Verify pinned versions before switching research views. Keep the last verified copy usable offline.
+- [x] Show recent GitHub Actions attempts, including retries, cancellations, audit-only runs and failures before publication. Connect attempts to confirmed S3 publications with explicit identifiers. Label missing evidence.
+- [x] Build an Airflow-style grid with time across columns and workflow stages down rows. Select a run to inspect timing, audit results, source links and a second grid of series refreshes. Flag a missing scheduled run after a documented grace period.
+- [x] Show which series were fetched, carried forward, revised or extended and when. Link each series to Indicators and Revisions for that publication. Keep pipeline status distinct from observation age and vintage gaps.
+- [x] Polish navigation, typography, spacing, chart labels and status indicators across the explorer. Check browser layouts at laptop and wide desktop sizes, keyboard navigation and status labels without color.
+- [x] Test synthetic histories offline, including a partial download, denied access, unchanged refetch, revision of an old period, failed audit after publication and a missing schedule. With authorized read access, reconcile a scheduled run and a manual run against Actions and S3, then compare a cached replay with the CLI. Record any unverified live cases.
 
 **Exit** — From the overview, identify the latest attempt, the last verified data available for research and any failure or delay. Trace a refreshed series to the run and values that changed. Disconnect and reproduce the same historical view from the verified cache.
+
+[Setup and live verification](monitoring.md)
 
 ## 3A. FOMC history and decision explorer
 

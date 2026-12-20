@@ -159,6 +159,8 @@ def collect(store, client, entries, mode, root, now):
         previous_run=previous.get("run_id"),
         checkpoint=(boundary.date() - timedelta(days=1)).isoformat(),
         code_revision=os.getenv("GITHUB_SHA", "local"),
+        workflow_run_id=os.getenv("GITHUB_RUN_ID"),
+        workflow_attempt=os.getenv("GITHUB_RUN_ATTEMPT"),
         mode=mode,
         checked_at=now.isoformat(),
     )

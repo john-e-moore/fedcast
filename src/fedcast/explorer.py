@@ -11,6 +11,8 @@ from polars.exceptions import PolarsError
 
 from fedcast.archive import manifest, verify
 from fedcast.fred import FredError
+from fedcast.monitor import CACHE, cached, read
+from fedcast.pipeline import STYLE, dashboard
 from fedcast.research import failures, health, revisions, series_view
 
 ROOT = Path(os.getenv("FEDCAST_DATA_DIR", "data"))
@@ -38,7 +40,11 @@ def step(delta):
 
 
 def status(snapshot):
-    st.subheader("Local publication")
+    st.subheader(
+        "Verified S3 cache"
+        if st.session_state.source == "S3 cache"
+        else "Local publication"
+    )
     st.code(snapshot["run_id"])
     st.write(
         "Last successful check", snapshot.get("checked_at") or snapshot["finished_at"]
@@ -166,16 +172,75 @@ def charts(states, keys, start, cutoff):
 
 def main():
     st.set_page_config(page_title="Fedcast · Research", layout="wide")
+    global ROOT
+    st.html(STYLE)
     st.sidebar.title("Fedcast")
-    if st.sidebar.button("Reload publication") or "publication" not in st.session_state:
+    st.sidebar.caption("MACRO RESEARCH   /   FRED")
+    reload = st.sidebar.button("Reload publication")
+    if st.session_state.pop("use_cache", False):
+        st.session_state.source = "S3 cache"
+    source_mode = st.sidebar.selectbox(
+        "Research source", ["Local", "S3 cache"], key="source"
+    )
+    if source_mode == "S3 cache":
+        if (
+            reload
+            or "pinned_cache" not in st.session_state
+            or "publication" not in st.session_state
+        ):
+            st.session_state.pinned_cache = read(CACHE, "active")
+        active = st.session_state.pinned_cache
+        if active:
+            ROOT = cached(CACHE, active["id"])
+        else:
+            ROOT = CACHE / "empty"
+    if (
+        reload
+        or st.session_state.get("root") != ROOT
+        or "publication" not in st.session_state
+    ):
         st.session_state.publication = manifest(ROOT)
+        st.session_state.root = ROOT
     snapshot = st.session_state.publication
     states = snapshot["series"]
-    if not states:
-        st.info("No local publication. Follow the archive setup in README.md.")
+    for name in (
+        "publication_choice",
+        "dates",
+        "event",
+        "mode",
+        "outcome",
+        "attempt_id",
+        "cutoff",
+        "start_date",
+        "indicators",
+        "revision",
+    ):
+        if name in st.session_state:
+            st.session_state[name] = st.session_state[name]
+    view = st.sidebar.radio(
+        "Workspace",
+        ["Indicators", "Revisions", "Data health", "Overview", "Pipelines"],
+        key="view",
+    )
+    if states:
+        st.sidebar.caption(f"Pinned manifest · {snapshot['run_id']}")
+    if source_mode == "S3 cache" and states:
+        st.sidebar.caption(
+            f"Checkpoint {snapshot['checkpoint']} · Verified {active['synced'][:16]} UTC"
+        )
+    if view in ("Overview", "Pipelines"):
+        dashboard(view, snapshot)
         return
-    view = st.sidebar.radio("Research", ["Indicators", "Revisions", "Data health"])
-    st.sidebar.caption(f"Pinned manifest · {snapshot['run_id']}")
+    if not states:
+        st.info(
+            "No local publication. Open Overview to verify S3 data or follow the archive setup in README.md."
+        )
+        return
+    focus = st.session_state.pop("focus", None)
+    if focus in states:
+        st.session_state.indicators = [focus]
+        st.session_state.revision = focus
+        st.session_state.pop("cutoff", None)
     last = date.fromisoformat(
         (snapshot.get("checkpoint") or snapshot["finished_at"])[:10]
     )
@@ -188,11 +253,13 @@ def main():
     left, right = st.sidebar.columns(2)
     left.button("Previous", on_click=step, args=(-1,), disabled=cutoff <= first)
     right.button("Next", on_click=step, args=(1,), disabled=cutoff >= last)
+    if "start_date" not in st.session_state or st.session_state.start_date > last:
+        st.session_state.start_date = max(first, last - timedelta(days=5 * 365))
     start = st.sidebar.date_input(
         "Start / index base",
-        max(first, last - timedelta(days=5 * 365)),
         min_value=first,
         max_value=last,
+        key="start_date",
     )
     if view == "Data health":
         status(snapshot)
@@ -203,12 +270,17 @@ def main():
     labels = {k: f"{k} · {v['registry']['name']}" for k, v in states.items()}
     if view == "Indicators":
         defaults = [k for k in ("PAYEMS", "UNRATE", "CPILFESL") if k in states]
+        if (
+            "indicators" not in st.session_state
+            or set(st.session_state.indicators) - states.keys()
+        ):
+            st.session_state.indicators = defaults or list(states)[:1]
         keys = st.sidebar.multiselect(
             "Indicators",
             list(states),
-            default=defaults or list(states)[:1],
             format_func=labels.get,
             max_selections=4,
+            key="indicators",
         )
         st.title("Economic indicators")
         st.caption(
@@ -216,7 +288,11 @@ def main():
         )
         charts(states, keys, start, cutoff)
     else:
-        key = st.sidebar.selectbox("Series", list(states), format_func=labels.get)
+        if st.session_state.get("revision") not in states:
+            st.session_state.revision = next(iter(states))
+        key = st.sidebar.selectbox(
+            "Series", list(states), format_func=labels.get, key="revision"
+        )
         state = states[key]
         checked(state)
         st.title("Revision history")

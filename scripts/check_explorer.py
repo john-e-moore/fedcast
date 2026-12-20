@@ -8,9 +8,17 @@ from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
 
+from fedcast.monitor import CACHE, cached, read
+
 app = AppTest.from_file(
     str(Path("src/fedcast/explorer.py").resolve()), default_timeout=120
 ).run()
+cli_args = []
+if "--cached" in sys.argv:
+    app.sidebar.selectbox[0].select("S3 cache").run()
+    active = read(CACHE, "active")["id"]
+    assert app.session_state["publication"]["run_id"] == active
+    cli_args = ["--data-dir", str(cached(CACHE, active))]
 series = ["PAYEMS", "UNRATE", "CPILFESL"]
 for day in ("2024-06-06", "2024-06-07", "2024-06-11", "2024-06-12"):
     app.date_input[1].set_value(date(1990, 1, 1))
@@ -21,7 +29,13 @@ for day in ("2024-06-06", "2024-06-07", "2024-06-11", "2024-06-12"):
     app.run()
     assert not app.exception and not app.error
     assert str(app.date_input[0].value) == day
-    command = [str(Path(sys.executable).with_name("fedcast")), "replay", "--as-of", day]
+    command = [
+        str(Path(sys.executable).with_name("fedcast")),
+        *cli_args,
+        "replay",
+        "--as-of",
+        day,
+    ]
     for key in series:
         command.extend(["--series", key])
     cli = json.loads(subprocess.check_output(command))
